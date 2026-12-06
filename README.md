@@ -2,18 +2,80 @@
 
 京都府京丹波町升谷周辺の実際の航空写真・地図・公開農地区画を使った、研修用のブラウザモックです。作付け・水管理記録・面積属性・上中下の地区区分は架空。実農場の実績ではありません。
 
-## 起動
+## はじめて起動する方へ
 
-WSLのターミナルで実行します。
+以下は **WindowsでWSL（Ubuntu）を使う手順**です。WSLはWindows上でLinuxを使うための仕組みです。インターネット接続が必要です。アプリはご自身のパソコン上で動き、起動しただけでインターネットに公開されることはありません。
+
+### 1. 必要なものを準備する
+
+- Windowsのブラウザ（Microsoft EdgeまたはGoogle Chrome）
+- WSLとUbuntu：[MicrosoftのWSLインストール案内](https://learn.microsoft.com/ja-jp/windows/wsl/install)に従って準備します。
+- Ubuntu上で使えるGit、Node.js、npm、Python 3。開発時の確認環境はNode.js 22.18.0、npm 10.9.3、Git 2.34.1です。
+
+Windowsのスタートメニューから「Ubuntu」を開き、表示された文字入力画面（ターミナル）に次を1行ずつ入力し、それぞれEnterキーを押します。`$` や `>` のような画面に表示される記号は入力しません。
 
 ```bash
-cd /home/daich/projects/water-patrol-demo
+git --version
+node --version
+npm --version
+python3 --version
+```
+
+それぞれ番号が表示されれば準備できています。「command not found」と表示されたものはUbuntu側にインストールしてください。Node.jsとnpmは[Node.js公式サイト](https://nodejs.org/)の案内を参照し、WSLのUbuntuから使える状態にしてください。Windows側だけに入れた場合、Ubuntuから使えないことがあります。
+
+### 2. アプリをパソコンに取得する
+
+次の2行を順番に実行します。`git clone` はGitHubからアプリをコピーする操作です。ホームフォルダー内に `water-patrol-demo` というフォルダーが作られます。
+
+```bash
+cd ~
+git clone https://github.com/daichira-gif/water-patrol-demo.git
+```
+
+同じ名前のフォルダーが既にある場合、上書きされずエラーになります。別の場所に取得するか、既存のフォルダーを確認してください。
+
+### 3. 必要なプログラムと地図を準備する
+
+アプリのフォルダーに移動し、必要なプログラムをインストールします。完了まで数分かかる場合があります。
+
+```bash
+cd ~/water-patrol-demo
+npm ci
+```
+
+続いて背景地図と航空写真を取得します。地図データはGitHubに含まれていないため、初回に実行してください。国土地理院の利用条件は各自で確認してください。
+
+```bash
+python3 scripts/download-geography.py tiles
+```
+
+「地図タイル保存: 50 枚」と表示されれば、用意した範囲の取得は完了です。取得に失敗したタイルがある場合は、通信を確認して同じコマンドを再実行してください。地図がなくても色付き区画と記録は操作できます。
+
+### 4. 起動してブラウザで開く
+
+同じターミナルで次を実行します。
+
+```bash
 npm run dev
 ```
 
-WindowsのEdge/Chromeで **http://localhost:5173/** を開きます。起動中のターミナルは閉じず、停止はCtrl+C。以前の画面が残る場合はブラウザでCtrl+Shift+Rを押してください。公開はせず、127.0.0.1だけで待受します。
+`Local: http://127.0.0.1:5173/` のように表示されたら、WindowsのEdgeまたはChromeで **表示されたURL** を開いてください。5173番が使用中の場合は別の番号が表示されることがあります。ターミナルは起動中のままにします。
 
-ビルド版は `npm run preview -- --port 4173 --strictPort` → http://localhost:4173/ 。ポートが違うと保存領域も別です。`file://`での起動は非対応です。
+終わるときはターミナルを選び、**Ctrlキーを押しながらCキー**を押します。次回からはUbuntuを開き、以下の2行を実行するだけです。
+
+```bash
+cd ~/water-patrol-demo
+npm run dev
+```
+
+### うまくいかないとき
+
+- **ブラウザで開けない**：ターミナルが起動したままか確認し、表示された `Local` のURLをそのまま開いてください。
+- **地図の背景が表示されない**：手順3の地図取得を再実行してください。同梱範囲の外には背景がありません。
+- **古い画面が表示される**：ブラウザでCtrl＋Shift＋Rを押して再読み込みしてください。
+- **`npm ci` で脆弱性の警告が出る**：インストール自体が成功していれば起動を試せます。`npm audit fix --force` は依存関係を大きく変更する場合があるため、内容を確認せず実行しないでください。
+
+記録はそのブラウザ内に保存され、別の端末には同期されません。URLのポートが変わると保存領域も別になります。必要な記録は画面右上の「講師用設定」からJSONで保存・復元できます。`index.html` を直接開く方法（`file://`）には対応していません。
 
 ## 使い方
 
@@ -40,15 +102,15 @@ WindowsのEdge/Chromeで **http://localhost:5173/** を開きます。起動中�
 
 ## 環境と検証
 
-Node.js 22.18.0、npm 10.9.3、Git 2.34.1。依存関係はpackage-lock.jsonで固定。Leaflet等はローカル同梱。Git初期化・公開・デプロイは行っていません。
+開発時の確認環境はNode.js 22.18.0、npm 10.9.3、Git 2.34.1です。依存関係はpackage-lock.jsonで固定しています。
 
 ```bash
 bash scripts/verify.sh
 ```
 
-npm ci → ドメインテスト → ビルド → Chromiumのブラウザテストを実行。ログは `evidence/verification.log`、新画面画像は `evidence/v2/`、HTMLレポートは `playwright-report/index.html` です。
+npm ci → ドメインテスト → ビルド → Chromiumのブラウザテストを実行します。検証ログ・画面画像は公開リポジトリに含まれません。HTMLレポートは実行後に `playwright-report/index.html` に作成されます。
 
-Chromiumは `.cache/ms-playwright`、不足していたライブラリは `.cache/browser-libs` にユーザーの範囲で配置済み。日本語画面テストでは、このPCの既存Windowsフォントを読み取り参照します。sudoやシステム変更は不要です。
+ブラウザテスト用のChromiumやライブラリは、新しい環境では別途準備が必要です。日本語画面テストは環境内のWindowsフォントを参照します。
 
 新しい環境へ持ち出す場合は `npm ci` と `PLAYWRIGHT_BROWSERS_PATH=.cache/ms-playwright npx playwright install chromium` が必要です。Ubuntu 22.04でブラウザライブラリが不足した場合は `.cache/browser-debs` で `apt download libnspr4 libnss3 libasound2` し、`dpkg-deb -x`で `.cache/browser-libs` に展開します。
 
