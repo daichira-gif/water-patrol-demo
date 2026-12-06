@@ -1,0 +1,11 @@
+{
+  "verifiedCenter": true,
+  "realParcels": true,
+  "center": [
+    135.4223961,
+    35.25275802
+  ],
+  "description": "京都府の資料に掲載された升谷バス停周辺",
+  "source": "https://www.pref.kyoto.jp/kotsu/documents/morinokyoto1.pdf",
+  "parcelSource": "https://www.maff.go.jp/j/tokei/census/shuraku_data/2025/mb/index.html"
+}

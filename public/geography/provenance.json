@@ -1,0 +1,18 @@
+{
+  "title": "農林水産省 筆ポリゴン2026年 京都府より升谷周辺30区画を抽出",
+  "source": "https://www.maff.go.jp/j/tokei/census/shuraku_data/2025/mb/index.html",
+  "center": [
+    135.4223961,
+    35.25275802
+  ],
+  "centerSource": "https://www.pref.kyoto.jp/kotsu/documents/morinokyoto1.pdf",
+  "centerDescription": "京都府資料掲載の升谷バス停の位置。行政区域の重心ではない。",
+  "downloadedAt": "2026-11-15T03:55:09.820Z",
+  "sourceCrs": "EPSG:4612 JGD2000。経緯度をWeb地図に表示。測量用の精密な測地系補正は行わない。",
+  "sourceSha256": "ba3ba6e4e0f242b82ad9885e50021f2392308297d2aece6aa550021d2aaac622",
+  "selection": "升谷バス停から区画の頂点平均位置が近い順に30筆。地区境界での抽出ではない。",
+  "nearbyCount": 819,
+  "parcelCount": 30,
+  "landNumber": "登記地番未確認。trainingFieldIdは教材用のほ場番号。",
+  "note": "区画形状は公開資料。作付け・面積属性・履歴・管理区分は架空。実農場の所有・耕作関係を示さない。"
+}
